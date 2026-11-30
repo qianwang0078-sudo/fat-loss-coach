@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>减脂教练 · 科学减脂与营养训练助手</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 侧边导航栏 -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22c4-4 8-7.5 8-12a8 8 0 1 0-16 0c0 4.5 4 8 8 12z"/>
+            <path d="M12 13V7"/>
+            <path d="M9 10l3-3 3 3"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>减脂教练</h1>
+          <span>科学减脂 · 保肌塑形</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" id="navMenu" aria-label="主导航">
+        <button class="nav-item active" data-tab="dashboard">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>总览仪表盘</span>
+        </button>
+        <button class="nav-item" data-tab="nutrition">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10H12V2z"/><path d="M21.18 8.02A10 10 0 0 0 15.98 2.82"/></svg>
+          <span>营养计算与饮食</span>
+        </button>
+        <button class="nav-item" data-tab="weight">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span>体重与体态走势</span>
+        </button>
+        <button class="nav-item" data-tab="training">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11M6.5 17.5h11M3 9v6M21 9v6M6.5 4v16M17.5 4v16"/></svg>
+          <span>无氧+有氧方案</span>
+        </button>
+        <button class="nav-item" data-tab="ai">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/><path d="M5 3v4M3 5h4M19 17v4M17 19h4"/></svg>
+          <span>AI 减脂教练</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="goal-card">
+          <div class="goal-card-top">
+            <span class="goal-pill-title"><span class="dot"></span>减脂里程碑</span>
+            <span id="sidebarGoalPct" class="tabular-nums">0%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill bg-primary" id="sidebarGoalBar" style="width:0%"></div></div>
+          <div class="goal-card-sub" id="sidebarGoalSub">目标：科学减脂不掉肌</div>
+        </div>
+        <div class="data-actions">
+          <button class="btn-ghost" id="btnLoadDemo" title="加载14天演示数据体验完整功能">体验数据</button>
+          <button class="btn-ghost" id="btnExportData" title="导出JSON备份">备份</button>
+          <button class="btn-ghost" id="btnImportData" title="导入JSON备份">恢复</button>
+          <input type="file" id="importFileInput" accept=".json" hidden />
+        </div>
+      </div>
+    </aside>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+      <!-- 顶部栏 -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="打开导航菜单">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h2 id="pageTitle">总览仪表盘</h2>
+            <p class="subtitle" id="pageSubtitle">聚焦脂肪减少与肌肉保留，拒绝盲目节食</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="day-type-toggle" role="group" aria-label="切换训练日或休息日营养配比">
+            <button class="toggle-btn active" data-daytype="training" id="btnDayTraining">训练日</button>
+            <button class="toggle-btn" data-daytype="rest" id="btnDayRest">休息日</button>
+          </div>
+          <button class="theme-btn" id="btnThemeToggle" aria-label="切换浅色或深色主题" title="切换浅色/深色主题">
+            <svg id="themeIconSun" class="hidden" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg id="themeIconMoon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <div class="date-badge tabular-nums" id="todayDateBadge"></div>
+        </div>
+      </header>
+
+      <!-- 1. 总览仪表盘 -->
+      <section class="tab-panel active" id="tab-dashboard">
+        <!-- Apple Fitness 风格深色核心概览横幅 -->
+        <div class="hero-banner">
+          <div class="hero-left">
+            <div class="hero-eyebrow" id="heroDayBadge">科学减脂 · 保肌模式</div>
+            <div class="hero-title">今日剩余可摄入热量</div>
+            <div class="hero-cal-num" id="heroRemainCal">1800<span>kcal</span></div>
+            <div class="hero-sub-meta">
+              <span>已摄入 <strong id="heroInCal">0</strong> kcal</span>
+              <span>目标 <strong id="heroTargetCal">1800</strong> kcal</span>
+              <span>建议饮水 <strong id="dashWaterTarget">2.5 L</strong></span>
+            </div>
+          </div>
+
+          <div class="hero-ring-wrap">
+            <canvas id="heroCalRing" width="144" height="144"></canvas>
+          </div>
+
+          <div class="hero-macros">
+            <div class="hero-macro-row">
+              <div class="hero-macro-top">
+                <span>蛋白质（防掉肌核心）</span>
+                <strong id="dashMacroP">0 / 140 g</strong>
+              </div>
+              <div class="hero-track"><div class="progress-fill bg-blue" id="dashBarP" style="width:0%"></div></div>
+            </div>
+            <div class="hero-macro-row">
+              <div class="hero-macro-top">
+                <span>碳水化合物（训练供能）</span>
+                <strong id="dashMacroC">0 / 160 g</strong>
+              </div>
+              <div class="hero-track"><div class="progress-fill bg-amber" id="dashBarC" style="width:0%"></div></div>
+            </div>
+            <div class="hero-macro-row">
+              <div class="hero-macro-top">
+                <span>优质脂肪（激素代谢）</span>
+                <strong id="dashMacroF">0 / 55 g</strong>
+              </div>
+              <div class="hero-track"><div class="progress-fill bg-purple" id="dashBarF" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="card kpi-card">
+            <div class="kpi-head">
+              <div class="kpi-title-wrap">
+                <div class="kpi-icon primary" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
+                </div>
+                <span class="kpi-label">当前体重</span>
+              </div>
+              <span class="badge badge-primary" id="dashWeightDelta">--</span>
+            </div>
+            <div class="kpi-value"><span id="dashCurrentWeight">--</span><small>kg</small></div>
+            <div class="kpi-sub" id="dashWeightTarget">目标 -- kg · 7日均重 -- kg</div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-head">
+              <div class="kpi-title-wrap">
+                <div class="kpi-icon amber" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                </div>
+                <span class="kpi-label">今日热量摄入</span>
+              </div>
+              <span class="badge badge-amber" id="dashCalorieStatus">未记录</span>
+            </div>
+            <div class="kpi-value"><span id="dashCalorieIn">0</span><small>/ <span id="dashCalorieTarget">1800</span> kcal</small></div>
+            <div class="progress-bar"><div class="progress-fill bg-primary" id="dashCalorieBar" style="width:0%"></div></div>
+            <div class="kpi-sub" id="dashCalorieRemain">剩余额度 1800 kcal</div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-head">
+              <div class="kpi-title-wrap">
+                <div class="kpi-icon blue" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <span class="kpi-label">蛋白质（防掉肌）</span>
+              </div>
+              <span class="badge badge-blue" id="dashProteinPct">0%</span>
+            </div>
+            <div class="kpi-value"><span id="dashProteinIn">0</span><small>/ <span id="dashProteinTarget">140</span> g</small></div>
+            <div class="progress-bar"><div class="progress-fill bg-blue" id="dashProteinBar" style="width:0%"></div></div>
+            <div class="kpi-sub">建议达到 1.8~2.2g/kg 体重</div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-head">
+              <div class="kpi-title-wrap">
+                <div class="kpi-icon purple" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </div>
+                <span class="kpi-label">今日运动打卡</span>
+              </div>
+              <span class="badge badge-purple" id="dashWorkoutBadge">待完成</span>
+            </div>
+            <div class="kpi-value"><span id="dashWorkoutMin">0</span><small>分钟</small></div>
+            <div class="kpi-sub" id="dashWorkoutBurn">预估消耗 0 kcal · 建议先无氧后有氧</div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <!-- 左侧：体重趋势大图表 -->
+          <div class="stack-col">
+            <div class="card">
+              <div class="card-header">
+                <h3>近期体重走向（实测 vs 7日均线）</h3>
+                <button class="btn-link" data-jump="weight">详细记录 →</button>
+              </div>
+              <div class="chart-box sm">
+                <canvas id="dashWeightChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>今日推荐训练（无氧 + 有氧）</h3>
+                <button class="btn-link" data-jump="training">查看完整动作 →</button>
+              </div>
+              <div id="dashTodayPlan"></div>
+            </div>
+          </div>
+
+          <!-- 右侧：AI教练速评 -->
+          <div class="stack-col">
+            <div class="card ai-highlight-card" style="height:100%;">
+              <div class="card-header">
+                <h3>
+                  <svg class="inline-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
+                  AI 减脂状态速评
+                </h3>
+                <button class="btn-link" data-jump="ai">深度诊断 →</button>
+              </div>
+              <div class="ai-status-pill" id="dashAiStatusPill">正在分析你的减脂数据...</div>
+              <p class="ai-summary-text" id="dashAiSummary"></p>
+              <ul class="action-checklist" id="dashAiActions"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 营养计算与饮食 -->
+      <section class="tab-panel" id="tab-nutrition">
+        <div class="two-col-grid">
+          <!-- 左：身体参数与科学营养计算器 -->
+          <div class="card">
+            <div class="card-header">
+              <h3>科学减脂营养计算器</h3>
+              <span class="tag-pill" id="calcFormulaBadge">Mifflin-St Jeor 公式</span>
+            </div>
+            <form id="profileForm" class="form-grid">
+              <div class="form-group">
+                <label for="profGender">性别</label>
+                <select id="profGender">
+                  <option value="male">男</option>
+                  <option value="female">女</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="profAge">年龄 (岁)</label>
+                <input type="number" id="profAge" min="14" max="85" value="28" required />
+              </div>
+              <div class="form-group">
+                <label for="profHeight">身高 (cm)</label>
+                <input type="number" id="profHeight" min="130" max="220" step="0.5" value="175" required />
+              </div>
+              <div class="form-group">
+                <label for="profWeight">当前体重 (kg)</label>
+                <input type="number" id="profWeight" min="35" max="200" step="0.1" value="75" required />
+              </div>
+              <div class="form-group">
+                <label for="profTargetWeight">目标体重 (kg)</label>
+                <input type="number" id="profTargetWeight" min="35" max="180" step="0.1" value="68" required />
+              </div>
+              <div class="form-group">
+                <label for="profBodyFat">体脂率 % (可选，更精准)</label>
+                <input type="number" id="profBodyFat" min="5" max="55" step="0.5" placeholder="例如 22" />
+              </div>
+              <div class="form-group full">
+                <label for="profActivity">日常活动水平</label>
+                <select id="profActivity">
+                  <option value="1.2">久坐办公（几乎不运动）</option>
+                  <option value="1.375" selected>轻度活动（每周运动 1~3 次）</option>
+                  <option value="1.55">中度活动（每周运动 3~5 次）</option>
+                  <option value="1.725">高度活动（每周高强度运动 6~7 次）</option>
+                </select>
+              </div>
+              <div class="form-group mobile-full">
+                <label for="profPace">减脂节奏（热量缺口）</label>
+                <select id="profPace">
+                  <option value="gentle">温和保肌（-300 kcal/日）</option>
+                  <option value="standard" selected>科学标准（-450 kcal/日）</option>
+                  <option value="aggressive">高效减脂（-550 kcal/日）</option>
+                </select>
+              </div>
+              <div class="form-group mobile-full">
+                <label for="profDietStyle">碳水策略</label>
+                <select id="profDietStyle">
+                  <option value="balanced" selected>高蛋白均衡（推荐）</option>
+                  <option value="carb_cycle">训练日高碳 / 休息日低碳</option>
+                  <option value="low_carb">控碳高蛋白</option>
+                </select>
+              </div>
+              <div class="form-actions full">
+                <button type="submit" class="btn-primary full-width">保存并重新计算营养目标</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- 右：计算结果可视化 -->
+          <div class="card">
+            <div class="card-header">
+              <h3>每日所需营养素方案</h3>
+              <span class="tag-pill accent" id="macroDayLabel">训练日配比</span>
+            </div>
+            <div class="calc-metrics-row">
+              <div class="metric-tile">
+                <span>基础代谢 BMR</span>
+                <strong id="resBmr">--</strong>
+                <small>kcal/天</small>
+              </div>
+              <div class="metric-tile">
+                <span>每日总消耗 TDEE</span>
+                <strong id="resTdee">--</strong>
+                <small>kcal/天</small>
+              </div>
+              <div class="metric-tile highlight">
+                <span>减脂目标热量</span>
+                <strong id="resTargetCal">--</strong>
+                <small id="resDeficitLabel">缺口 -450 kcal</small>
+              </div>
+            </div>
+
+            <div class="donut-layout">
+              <div class="donut-wrap">
+                <canvas id="macroDonutChart" width="200" height="200"></canvas>
+              </div>
+              <div class="macro-detail-list">
+                <div class="macro-card blue">
+                  <div class="mc-top"><span>蛋白质 (Protein)</span><strong id="resProteinG">-- g</strong></div>
+                  <div class="mc-sub"><span id="resProteinKcal">-- kcal</span> · <span id="resProteinPerKg">-- g/kg</span></div>
+                </div>
+                <div class="macro-card amber">
+                  <div class="mc-top"><span>碳水化合物 (Carbs)</span><strong id="resCarbsG">-- g</strong></div>
+                  <div class="mc-sub"><span id="resCarbsKcal">-- kcal</span> · 供能与训练表现</div>
+                </div>
+                <div class="macro-card purple">
+                  <div class="mc-top"><span>优质脂肪 (Fat)</span><strong id="resFatG">-- g</strong></div>
+                  <div class="mc-sub"><span id="resFatKcal">-- kcal</span> · 维持内分泌与代谢</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="extra-nutrients">
+              <div>
+                <svg class="inline-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                建议饮水：<strong id="resWater">-- L</strong>
+              </div>
+              <div>
+                <svg class="inline-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/></svg>
+                膳食纤维：<strong id="resFiber">25~30 g</strong>
+              </div>
+              <div>
+                <svg class="inline-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+                预计周减脂：<strong id="resWeeklyLoss">-- kg/周</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 今日饮食记录 -->
+        <div class="card mt-20">
+          <div class="card-header">
+            <h3>今日饮食摄入记录</h3>
+            <div class="inline-controls">
+              <input type="date" id="foodDateInput" class="input-sm" aria-label="选择饮食记录日期" />
+            </div>
+          </div>
+
+          <div class="food-adder">
+            <div class="form-group">
+              <label for="foodMealType">餐次</label>
+              <select id="foodMealType">
+                <option value="早餐">早餐</option>
+                <option value="午餐" selected>午餐</option>
+                <option value="晚餐">晚餐</option>
+                <option value="加餐">加餐 / 练后补充</option>
+              </select>
+            </div>
+            <div class="form-group flex-2">
+              <label for="foodPresetSelect">选择常见减脂食物（每100g标准营养）</label>
+              <select id="foodPresetSelect"></select>
+            </div>
+            <div class="form-group">
+              <label for="foodGrams">克数 (g)</label>
+              <input type="number" id="foodGrams" value="150" min="10" max="2000" step="10" />
+            </div>
+            <div class="form-group btn-align">
+              <button type="button" class="btn-primary" id="btnAddPresetFood">+ 添加食物</button>
+            </div>
+          </div>
+
+          <details class="custom-food-details">
+            <summary>+ 手动录入自定义食物 / 外卖热量</summary>
+            <div class="custom-food-grid">
+              <input type="text" id="cfName" placeholder="食物名称（如：轻食鸡肉沙拉）" />
+              <input type="number" id="cfCal" placeholder="热量 kcal" min="0" />
+              <input type="number" id="cfP" placeholder="蛋白质 g" min="0" step="0.1" />
+              <input type="number" id="cfC" placeholder="碳水 g" min="0" step="0.1" />
+              <input type="number" id="cfF" placeholder="脂肪 g" min="0" step="0.1" />
+              <button type="button" class="btn-secondary" id="btnAddCustomFood">添加自定义</button>
+            </div>
+          </details>
+
+          <div class="table-wrap mt-16">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>餐次</th>
+                  <th>食物名称</th>
+                  <th>分量</th>
+                  <th>热量 (kcal)</th>
+                  <th>蛋白质 (g)</th>
+                  <th>碳水 (g)</th>
+                  <th>脂肪 (g)</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="foodLogTableBody"></tbody>
+              <tfoot id="foodLogTableFoot"></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 体重与体态走势 -->
+      <section class="tab-panel" id="tab-weight">
+        <div class="two-col-grid asym-left">
+          <div class="card">
+            <div class="card-header">
+              <h3>记录今日体重与体态</h3>
+              <span class="hint-text">建议晨起空腹测量</span>
+            </div>
+            <form id="weightForm" class="form-stack">
+              <div class="form-group">
+                <label for="wDate">日期</label>
+                <input type="date" id="wDate" required />
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="wWeight">体重 (kg) *</label>
+                  <input type="number" id="wWeight" step="0.05" min="30" max="250" placeholder="例如 74.2" required />
+                </div>
+                <div class="form-group">
+                  <label for="wBodyFat">体脂率 (%) 选填</label>
+                  <input type="number" id="wBodyFat" step="0.1" min="4" max="60" placeholder="例如 21.5" />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="wWaist">腰围 (cm) 选填</label>
+                  <input type="number" id="wWaist" step="0.5" min="45" max="160" placeholder="减脂黄金指标" />
+                </div>
+                <div class="form-group">
+                  <label for="wNote">状态备注</label>
+                  <input type="text" id="wNote" placeholder="如：高碳日/大重量练腿" />
+                </div>
+              </div>
+              <button type="submit" class="btn-primary full-width">保存体重记录</button>
+            </form>
+
+            <div class="trend-stats-box" id="weightStatsBox"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>体重变化趋势图</h3>
+              <div class="chart-controls">
+                <select id="chartMetricSelect" class="input-sm" aria-label="选择趋势指标">
+                  <option value="weight">体重 (kg)</option>
+                  <option value="bodyFat">体脂率 (%)</option>
+                  <option value="waist">腰围 (cm)</option>
+                </select>
+                <div class="seg-group" id="chartRangeGroup" role="group" aria-label="选择时间范围">
+                  <button class="seg-btn" data-range="7">7天</button>
+                  <button class="seg-btn active" data-range="30">30天</button>
+                  <button class="seg-btn" data-range="999">全部</button>
+                </div>
+              </div>
+            </div>
+            <div class="chart-legend">
+              <span><i class="line-swatch solid-primary"></i>每日实测</span>
+              <span><i class="line-swatch dashed-amber"></i>7日移动均线（真实趋势）</span>
+              <span><i class="line-swatch dotted-slate"></i>目标线</span>
+            </div>
+            <div class="chart-box lg">
+              <canvas id="mainWeightChart"></canvas>
+              <div class="chart-tooltip" id="weightChartTooltip"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-20">
+          <div class="card-header">
+            <h3>历史体重记录</h3>
+            <span class="hint-text" id="weightCountHint">共 0 条记录</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>日期</th>
+                  <th>体重 (kg)</th>
+                  <th>较前日</th>
+                  <th>体脂率 (%)</th>
+                  <th>腰围 (cm)</th>
+                  <th>备注</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="weightTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 无氧 + 有氧智能训练方案 -->
+      <section class="tab-panel" id="tab-training">
+        <div class="card">
+          <div class="card-header">
+            <h3>动态训练方案引擎（根据体重趋势 & 饮食状态智能匹配）</h3>
+            <span class="tag-pill accent" id="planStrategyTag">标准减脂塑形</span>
+          </div>
+          <div class="plan-config-bar">
+            <div class="form-group">
+              <label for="planEquipment">训练场地 / 器械</label>
+              <select id="planEquipment">
+                <option value="gym">健身房（自由重量 + 固定器械）</option>
+                <option value="dumbbell">居家哑铃 + 弹力带</option>
+                <option value="home">居家纯自重（无需器械）</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="planDaysPerWeek">每周训练天数</label>
+              <select id="planDaysPerWeek">
+                <option value="3">每周 3 练（全身分化）</option>
+                <option value="4" selected>每周 4 练（上下肢分化）</option>
+                <option value="5">每周 5 练（推拉腿分化）</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="planLevel">当前体能基础</label>
+              <select id="planLevel">
+                <option value="beginner">新手入门（0~6个月）</option>
+                <option value="intermediate" selected>进阶训练（6个月以上）</option>
+              </select>
+            </div>
+            <div class="form-group btn-align">
+              <button class="btn-primary" id="btnRefreshPlan">更新专属方案</button>
+            </div>
+          </div>
+
+          <div class="plan-rationale" id="planRationaleBox"></div>
+
+          <div class="day-tabs" id="planDayTabs"></div>
+          <div class="plan-detail-grid" id="planDetailContainer"></div>
+        </div>
+
+        <!-- 运动打卡记录 -->
+        <div class="card mt-20">
+          <div class="card-header">
+            <h3>记录今日运动打卡</h3>
+            <span class="hint-text">打卡数据将同步影响 AI 教练建议</span>
+          </div>
+          <form id="workoutForm" class="food-adder">
+            <div class="form-group">
+              <label for="woDate">日期</label>
+              <input type="date" id="woDate" required />
+            </div>
+            <div class="form-group">
+              <label for="woCategory">运动类型</label>
+              <select id="woCategory">
+                <option value="无氧抗阻">无氧抗阻训练</option>
+                <option value="中低强度有氧">中低强度有氧（Zone 2）</option>
+                <option value="HIIT高强度间歇">HIIT 高强度间歇</option>
+                <option value="无氧+有氧复合" selected>无氧 + 有氧复合训练</option>
+              </select>
+            </div>
+            <div class="form-group flex-2">
+              <label for="woName">具体内容</label>
+              <input type="text" id="woName" placeholder="例如：上肢力量40分 + 爬坡快走25分" required />
+            </div>
+            <div class="form-group">
+              <label for="woMinutes">时长 (分钟)</label>
+              <input type="number" id="woMinutes" value="55" min="5" max="240" required />
+            </div>
+            <div class="form-group">
+              <label for="woCalories">预估消耗 (kcal)</label>
+              <input type="number" id="woCalories" value="380" min="10" max="2000" required />
+            </div>
+            <div class="form-group btn-align">
+              <button type="submit" class="btn-primary">+ 运动打卡</button>
+            </div>
+          </form>
+
+          <div class="table-wrap mt-16">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>日期</th>
+                  <th>分类</th>
+                  <th>训练内容</th>
+                  <th>时长</th>
+                  <th>预估消耗</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="workoutTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. AI 减脂教练 -->
+      <section class="tab-panel" id="tab-ai">
+        <div class="two-col-grid asym-right">
+          <!-- 左：内置科学减脂诊断报告 -->
+          <div class="card">
+            <div class="card-header">
+              <h3>
+                <svg class="inline-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M2 12h4l3-9 5 18 3-9h5"/></svg>
+                科学减脂全景诊断报告
+              </h3>
+              <button class="btn-primary btn-sm" id="btnRunDiagnosis">重新分析最新数据</button>
+            </div>
+            <div id="localAiReport" class="ai-report-body"></div>
+          </div>
+
+          <!-- 右：AI 教练对话 + API 配置 -->
+          <div class="card chat-card">
+            <div class="card-header">
+              <h3>
+                <svg class="inline-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                AI 减脂私教对话
+              </h3>
+              <button class="btn-ghost btn-sm" id="btnToggleApiConfig">
+                <svg class="inline-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                API 设置
+              </button>
+            </div>
+
+            <div class="api-config-panel hidden" id="apiConfigPanel">
+              <p class="hint-text">可选：内置 DeepSeek、Gemini 及 OpenAI 兼容接口，填入 API Key 即可基于你的真实体重、饮食与运动数据实时对话（密钥仅保存在本地）。未配置时将使用内置专业减脂知识引擎回复。</p>
+              <div class="form-stack mt-16">
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="aiProvider">接口类型</label>
+                    <select id="aiProvider">
+                      <option value="local">内置减脂引擎（无需Key）</option>
+                      <option value="deepseek">DeepSeek API（直连官方）</option>
+                      <option value="gemini">Google Gemini API</option>
+                      <option value="openai">OpenAI 兼容接口（Moonshot/中转等）</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="aiModel">模型名称</label>
+                    <input type="text" id="aiModel" list="aiModelPresets" value="deepseek-chat" placeholder="deepseek-chat / gemini-2.5-flash" />
+                    <datalist id="aiModelPresets">
+                      <option value="deepseek-chat"></option>
+                      <option value="deepseek-reasoner"></option>
+                      <option value="gemini-2.5-flash"></option>
+                      <option value="gpt-4o-mini"></option>
+                    </datalist>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="aiBaseUrl">API Base URL（DeepSeek / Gemini 可留空自动直连）</label>
+                  <input type="text" id="aiBaseUrl" placeholder="https://api.deepseek.com/chat/completions" />
+                </div>
+                <div class="form-group">
+                  <label for="aiApiKey">API Key</label>
+                  <input type="password" id="aiApiKey" placeholder="输入你的 API Key（仅存本地）" />
+                </div>
+                <button type="button" class="btn-primary btn-sm" id="btnSaveAiConfig">保存配置</button>
+              </div>
+            </div>
+
+            <div class="quick-prompts" id="quickPrompts">
+              <button class="chip" data-prompt="根据我最近的体重变化、饮食和运动情况，分析我是在真减脂还是掉肌肉？">我在真减脂吗？</button>
+              <button class="chip" data-prompt="我最近感觉进入平台期了，热量和训练该怎么微调？">如何突破平台期？</button>
+              <button class="chip" data-prompt="我今天聚餐不小心吃超标了，明天饮食和有氧怎么补救最科学？">吃超标怎么补救？</button>
+              <button class="chip" data-prompt="减脂期蛋白质总是吃不够，给我一份简单好执行的每日三餐搭配参考。">蛋白质不够怎么吃？</button>
+            </div>
+
+            <div class="chat-messages" id="chatMessages"></div>
+
+            <form id="chatForm" class="chat-input-bar">
+              <input type="text" id="chatInput" placeholder="输入你的减脂问题，例如：碳水吃少了头晕怎么办？" autocomplete="off" />
+              <button type="submit" class="btn-primary" id="btnSendChat">发送</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/nutrition.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/training.js"></script>
+  <script src="js/ai-coach.js"></script>
+  <script src="js/mascot.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
