@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>减脂教练 · 科学减脂与营养训练助手</title>
+  <title>减脂教练 2.0 · 科学减脂与营养训练助手</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -19,7 +19,7 @@
           </svg>
         </div>
         <div class="brand-text">
-          <h1>减脂教练</h1>
+          <h1>减脂教练 2.0</h1>
           <span>科学减脂 · 保肌塑形</span>
         </div>
       </div>
@@ -48,13 +48,16 @@
       </nav>
 
       <div class="sidebar-footer">
-        <div class="goal-card">
+        <div class="goal-card clickable-card" data-jump="weight" data-jump-target="section-weight-chart" tabindex="0" role="button" aria-label="查看体重与减脂里程碑走势">
           <div class="goal-card-top">
             <span class="goal-pill-title"><span class="dot"></span>减脂里程碑</span>
             <span id="sidebarGoalPct" class="tabular-nums">0%</span>
           </div>
           <div class="progress-bar"><div class="progress-fill bg-primary" id="sidebarGoalBar" style="width:0%"></div></div>
-          <div class="goal-card-sub" id="sidebarGoalSub">目标：科学减脂不掉肌</div>
+          <div class="goal-card-sub-row">
+            <span class="goal-card-sub" id="sidebarGoalSub">目标：科学减脂不掉肌</span>
+            <span class="goal-jump-chevron" aria-hidden="true">›</span>
+          </div>
         </div>
         <div class="data-actions">
           <button class="btn-ghost" id="btnLoadDemo" title="加载14天演示数据体验完整功能">体验数据</button>
@@ -80,6 +83,10 @@
           </div>
         </div>
         <div class="topbar-right">
+          <div class="skin-toggle" role="group" aria-label="切换软件主题风格">
+            <button class="toggle-btn active" data-skin="classic" id="btnSkinClassic" title="原版苹果风格主题">原版</button>
+            <button class="toggle-btn" data-skin="thanos" id="btnSkinThanos" title="灭霸紫金主题 · 灭建国AI泡">灭霸</button>
+          </div>
           <div class="day-type-toggle" role="group" aria-label="切换训练日或休息日营养配比">
             <button class="toggle-btn active" data-daytype="training" id="btnDayTraining">训练日</button>
             <button class="toggle-btn" data-daytype="rest" id="btnDayRest">休息日</button>
@@ -95,9 +102,12 @@
       <!-- 1. 总览仪表盘 -->
       <section class="tab-panel active" id="tab-dashboard">
         <!-- Apple Fitness 风格深色核心概览横幅 -->
-        <div class="hero-banner">
+        <div class="hero-banner clickable-card" data-jump="nutrition" data-jump-target="section-food-log" tabindex="0" role="button" aria-label="前往今日饮食摄入记录">
           <div class="hero-left">
-            <div class="hero-eyebrow" id="heroDayBadge">科学减脂 · 保肌模式</div>
+            <div class="hero-eyebrow-row">
+              <div class="hero-eyebrow" id="heroDayBadge">科学减脂 · 保肌模式</div>
+              <span class="hero-jump-pill">去记饮食 <span aria-hidden="true">›</span></span>
+            </div>
             <div class="hero-title">今日剩余可摄入热量</div>
             <div class="hero-cal-num" id="heroRemainCal">1800<span>kcal</span></div>
             <div class="hero-sub-meta">
@@ -108,10 +118,14 @@
           </div>
 
           <div class="hero-ring-wrap">
-            <canvas id="heroCalRing" width="144" height="144"></canvas>
+            <canvas id="heroCalRing" width="144" height="144" title="点击预览热量达成响指特效"></canvas>
           </div>
 
-          <div class="hero-macros">
+          <div class="hero-macros clickable-subzone" data-jump="nutrition" data-jump-target="section-nutrition-result" tabindex="0" role="button" aria-label="前往查看每日所需营养素方案">
+            <div class="hero-macros-head">
+              <span>三大营养素进度</span>
+              <span class="hero-macros-link">营养配比 <span aria-hidden="true">›</span></span>
+            </div>
             <div class="hero-macro-row">
               <div class="hero-macro-top">
                 <span>蛋白质（防掉肌核心）</span>
@@ -137,7 +151,7 @@
         </div>
 
         <div class="kpi-grid">
-          <div class="card kpi-card">
+          <div class="card kpi-card clickable-card" data-jump="weight" data-jump-target="section-weight-form" tabindex="0" role="button" aria-label="前往记录今日体重与体态">
             <div class="kpi-head">
               <div class="kpi-title-wrap">
                 <div class="kpi-icon primary" aria-hidden="true">
@@ -148,10 +162,13 @@
               <span class="badge badge-primary" id="dashWeightDelta">--</span>
             </div>
             <div class="kpi-value"><span id="dashCurrentWeight">--</span><small>kg</small></div>
-            <div class="kpi-sub" id="dashWeightTarget">目标 -- kg · 7日均重 -- kg</div>
+            <div class="kpi-foot">
+              <div class="kpi-sub" id="dashWeightTarget">目标 -- kg · 7日均重 -- kg</div>
+              <span class="kpi-jump-hint">记体重 <span aria-hidden="true">›</span></span>
+            </div>
           </div>
 
-          <div class="card kpi-card">
+          <div class="card kpi-card clickable-card" data-jump="nutrition" data-jump-target="section-food-log" tabindex="0" role="button" aria-label="前往今日饮食摄入记录">
             <div class="kpi-head">
               <div class="kpi-title-wrap">
                 <div class="kpi-icon amber" aria-hidden="true">
@@ -163,10 +180,13 @@
             </div>
             <div class="kpi-value"><span id="dashCalorieIn">0</span><small>/ <span id="dashCalorieTarget">1800</span> kcal</small></div>
             <div class="progress-bar"><div class="progress-fill bg-primary" id="dashCalorieBar" style="width:0%"></div></div>
-            <div class="kpi-sub" id="dashCalorieRemain">剩余额度 1800 kcal</div>
+            <div class="kpi-foot">
+              <div class="kpi-sub" id="dashCalorieRemain">剩余额度 1800 kcal</div>
+              <span class="kpi-jump-hint">记饮食 <span aria-hidden="true">›</span></span>
+            </div>
           </div>
 
-          <div class="card kpi-card">
+          <div class="card kpi-card clickable-card" data-jump="nutrition" data-jump-target="section-nutrition-result" tabindex="0" role="button" aria-label="前往营养素配比与目标方案">
             <div class="kpi-head">
               <div class="kpi-title-wrap">
                 <div class="kpi-icon blue" aria-hidden="true">
@@ -178,10 +198,13 @@
             </div>
             <div class="kpi-value"><span id="dashProteinIn">0</span><small>/ <span id="dashProteinTarget">140</span> g</small></div>
             <div class="progress-bar"><div class="progress-fill bg-blue" id="dashProteinBar" style="width:0%"></div></div>
-            <div class="kpi-sub">建议达到 1.8~2.2g/kg 体重</div>
+            <div class="kpi-foot">
+              <div class="kpi-sub">建议达到 1.8~2.2g/kg 体重</div>
+              <span class="kpi-jump-hint">看配比 <span aria-hidden="true">›</span></span>
+            </div>
           </div>
 
-          <div class="card kpi-card">
+          <div class="card kpi-card clickable-card" data-jump="training" data-jump-target="section-workout-log" tabindex="0" role="button" aria-label="前往记录今日运动打卡">
             <div class="kpi-head">
               <div class="kpi-title-wrap">
                 <div class="kpi-icon purple" aria-hidden="true">
@@ -192,27 +215,30 @@
               <span class="badge badge-purple" id="dashWorkoutBadge">待完成</span>
             </div>
             <div class="kpi-value"><span id="dashWorkoutMin">0</span><small>分钟</small></div>
-            <div class="kpi-sub" id="dashWorkoutBurn">预估消耗 0 kcal · 建议先无氧后有氧</div>
+            <div class="kpi-foot">
+              <div class="kpi-sub" id="dashWorkoutBurn">预估消耗 0 kcal · 建议先无氧后有氧</div>
+              <span class="kpi-jump-hint">去打卡 <span aria-hidden="true">›</span></span>
+            </div>
           </div>
         </div>
 
         <div class="dashboard-grid">
           <!-- 左侧：体重趋势大图表 -->
           <div class="stack-col">
-            <div class="card">
+            <div class="card clickable-card" data-jump="weight" data-jump-target="section-weight-chart" tabindex="0" role="button" aria-label="前往查看体重变化趋势图">
               <div class="card-header">
                 <h3>近期体重走向（实测 vs 7日均线）</h3>
-                <button class="btn-link" data-jump="weight">详细记录 →</button>
+                <button class="btn-link" data-jump="weight" data-jump-target="section-weight-chart">详细记录 →</button>
               </div>
               <div class="chart-box sm">
                 <canvas id="dashWeightChart"></canvas>
               </div>
             </div>
 
-            <div class="card">
+            <div class="card clickable-card" data-jump="training" data-jump-target="section-training-plan" tabindex="0" role="button" aria-label="前往查看今日推荐训练动作">
               <div class="card-header">
                 <h3>今日推荐训练（无氧 + 有氧）</h3>
-                <button class="btn-link" data-jump="training">查看完整动作 →</button>
+                <button class="btn-link" data-jump="training" data-jump-target="section-training-plan">查看完整动作 →</button>
               </div>
               <div id="dashTodayPlan"></div>
             </div>
@@ -220,13 +246,13 @@
 
           <!-- 右侧：AI教练速评 -->
           <div class="stack-col">
-            <div class="card ai-highlight-card" style="height:100%;">
+            <div class="card ai-highlight-card clickable-card" style="height:100%;" data-jump="ai" data-jump-target="section-ai-report" tabindex="0" role="button" aria-label="前往查看科学减脂全景诊断报告">
               <div class="card-header">
                 <h3>
                   <svg class="inline-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
                   AI 减脂状态速评
                 </h3>
-                <button class="btn-link" data-jump="ai">深度诊断 →</button>
+                <button class="btn-link" data-jump="ai" data-jump-target="section-ai-report">深度诊断 →</button>
               </div>
               <div class="ai-status-pill" id="dashAiStatusPill">正在分析你的减脂数据...</div>
               <p class="ai-summary-text" id="dashAiSummary"></p>
@@ -240,7 +266,7 @@
       <section class="tab-panel" id="tab-nutrition">
         <div class="two-col-grid">
           <!-- 左：身体参数与科学营养计算器 -->
-          <div class="card">
+          <div class="card" id="section-nutrition-calc">
             <div class="card-header">
               <h3>科学减脂营养计算器</h3>
               <span class="tag-pill" id="calcFormulaBadge">Mifflin-St Jeor 公式</span>
@@ -305,7 +331,7 @@
           </div>
 
           <!-- 右：计算结果可视化 -->
-          <div class="card">
+          <div class="card" id="section-nutrition-result">
             <div class="card-header">
               <h3>每日所需营养素方案</h3>
               <span class="tag-pill accent" id="macroDayLabel">训练日配比</span>
@@ -366,7 +392,7 @@
         </div>
 
         <!-- 今日饮食记录 -->
-        <div class="card mt-20">
+        <div class="card mt-20" id="section-food-log">
           <div class="card-header">
             <h3>今日饮食摄入记录</h3>
             <div class="inline-controls">
@@ -397,17 +423,16 @@
             </div>
           </div>
 
-          <details class="custom-food-details">
-            <summary>+ 手动录入自定义食物 / 外卖热量</summary>
-            <div class="custom-food-grid">
-              <input type="text" id="cfName" placeholder="食物名称（如：轻食鸡肉沙拉）" />
-              <input type="number" id="cfCal" placeholder="热量 kcal" min="0" />
-              <input type="number" id="cfP" placeholder="蛋白质 g" min="0" step="0.1" />
-              <input type="number" id="cfC" placeholder="碳水 g" min="0" step="0.1" />
-              <input type="number" id="cfF" placeholder="脂肪 g" min="0" step="0.1" />
-              <button type="button" class="btn-secondary" id="btnAddCustomFood">添加自定义</button>
-            </div>
-          </details>
+          <button type="button" class="custom-food-trigger" id="btnOpenCustomFoodModal" data-modal-open="customFoodModal">
+            <span class="custom-food-trigger-left">
+              <span class="custom-food-plus" aria-hidden="true">+</span>
+              <span>
+                <strong>手动录入自定义食物 / 外卖热量</strong>
+                <small>食物库里找不到？点此快速填入热量或蛋白/碳水/脂肪克数</small>
+              </span>
+            </span>
+            <span class="custom-food-trigger-arrow" aria-hidden="true">›</span>
+          </button>
 
           <div class="table-wrap mt-16">
             <table class="data-table">
@@ -433,7 +458,7 @@
       <!-- 3. 体重与体态走势 -->
       <section class="tab-panel" id="tab-weight">
         <div class="two-col-grid asym-left">
-          <div class="card">
+          <div class="card" id="section-weight-form">
             <div class="card-header">
               <h3>记录今日体重与体态</h3>
               <span class="hint-text">建议晨起空腹测量</span>
@@ -469,7 +494,7 @@
             <div class="trend-stats-box" id="weightStatsBox"></div>
           </div>
 
-          <div class="card">
+          <div class="card" id="section-weight-chart">
             <div class="card-header">
               <h3>体重变化趋势图</h3>
               <div class="chart-controls">
@@ -497,7 +522,7 @@
           </div>
         </div>
 
-        <div class="card mt-20">
+        <div class="card mt-20" id="section-weight-history">
           <div class="card-header">
             <h3>历史体重记录</h3>
             <span class="hint-text" id="weightCountHint">共 0 条记录</span>
@@ -523,7 +548,7 @@
 
       <!-- 4. 无氧 + 有氧智能训练方案 -->
       <section class="tab-panel" id="tab-training">
-        <div class="card">
+        <div class="card" id="section-training-plan">
           <div class="card-header">
             <h3>动态训练方案引擎（根据体重趋势 & 饮食状态智能匹配）</h3>
             <span class="tag-pill accent" id="planStrategyTag">标准减脂塑形</span>
@@ -564,7 +589,7 @@
         </div>
 
         <!-- 运动打卡记录 -->
-        <div class="card mt-20">
+        <div class="card mt-20" id="section-workout-log">
           <div class="card-header">
             <h3>记录今日运动打卡</h3>
             <span class="hint-text">打卡数据将同步影响 AI 教练建议</span>
@@ -622,7 +647,7 @@
       <section class="tab-panel" id="tab-ai">
         <div class="two-col-grid asym-right">
           <!-- 左：内置科学减脂诊断报告 -->
-          <div class="card">
+          <div class="card" id="section-ai-report">
             <div class="card-header">
               <h3>
                 <svg class="inline-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M2 12h4l3-9 5 18 3-9h5"/></svg>
@@ -634,52 +659,16 @@
           </div>
 
           <!-- 右：AI 教练对话 + API 配置 -->
-          <div class="card chat-card">
+          <div class="card chat-card" id="section-ai-chat">
             <div class="card-header">
               <h3>
                 <svg class="inline-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                 AI 减脂私教对话
               </h3>
-              <button class="btn-ghost btn-sm" id="btnToggleApiConfig">
+              <button type="button" class="btn-ghost btn-sm" id="btnToggleApiConfig" data-modal-open="apiConfigModal">
                 <svg class="inline-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                 API 设置
               </button>
-            </div>
-
-            <div class="api-config-panel hidden" id="apiConfigPanel">
-              <p class="hint-text">可选：内置 DeepSeek、Gemini 及 OpenAI 兼容接口，填入 API Key 即可基于你的真实体重、饮食与运动数据实时对话（密钥仅保存在本地）。未配置时将使用内置专业减脂知识引擎回复。</p>
-              <div class="form-stack mt-16">
-                <div class="form-row-2">
-                  <div class="form-group">
-                    <label for="aiProvider">接口类型</label>
-                    <select id="aiProvider">
-                      <option value="local">内置减脂引擎（无需Key）</option>
-                      <option value="deepseek">DeepSeek API（直连官方）</option>
-                      <option value="gemini">Google Gemini API</option>
-                      <option value="openai">OpenAI 兼容接口（Moonshot/中转等）</option>
-                    </select>
-                  </div>
-                  <div class="form-group">
-                    <label for="aiModel">模型名称</label>
-                    <input type="text" id="aiModel" list="aiModelPresets" value="deepseek-chat" placeholder="deepseek-chat / gemini-2.5-flash" />
-                    <datalist id="aiModelPresets">
-                      <option value="deepseek-chat"></option>
-                      <option value="deepseek-reasoner"></option>
-                      <option value="gemini-2.5-flash"></option>
-                      <option value="gpt-4o-mini"></option>
-                    </datalist>
-                  </div>
-                </div>
-                <div class="form-group">
-                  <label for="aiBaseUrl">API Base URL（DeepSeek / Gemini 可留空自动直连）</label>
-                  <input type="text" id="aiBaseUrl" placeholder="https://api.deepseek.com/chat/completions" />
-                </div>
-                <div class="form-group">
-                  <label for="aiApiKey">API Key</label>
-                  <input type="password" id="aiApiKey" placeholder="输入你的 API Key（仅存本地）" />
-                </div>
-                <button type="button" class="btn-primary btn-sm" id="btnSaveAiConfig">保存配置</button>
-              </div>
             </div>
 
             <div class="quick-prompts" id="quickPrompts">
@@ -701,6 +690,99 @@
     </main>
   </div>
 
+  <!-- 自定义食物玻璃态弹窗 -->
+  <div class="ui-modal is-centered" id="customFoodModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="customFoodModalTitle">
+    <div class="ui-sheet-grabber"><span></span></div>
+    <div class="ui-popup-header">
+      <div>
+        <div class="ui-popup-title" id="customFoodModalTitle">录入自定义食物 / 外卖热量</div>
+        <div class="ui-popup-sub">未填热量时，将根据蛋白质、碳水和脂肪克数自动换算</div>
+      </div>
+      <button type="button" class="ui-popup-close" data-modal-close aria-label="关闭">×</button>
+    </div>
+    <div class="ui-modal-body form-stack">
+      <div class="form-group">
+        <label for="cfName">食物名称 *</label>
+        <input type="text" id="cfName" placeholder="例如：轻食鸡肉沙拉 / 猪脚饭去皮" />
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label for="cfCal">热量 (kcal)</label>
+          <input type="number" id="cfCal" placeholder="可留空自动算" min="0" />
+        </div>
+        <div class="form-group">
+          <label for="cfP">蛋白质 (g)</label>
+          <input type="number" id="cfP" placeholder="0.0" min="0" step="0.1" />
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label for="cfC">碳水化合物 (g)</label>
+          <input type="number" id="cfC" placeholder="0.0" min="0" step="0.1" />
+        </div>
+        <div class="form-group">
+          <label for="cfF">脂肪 (g)</label>
+          <input type="number" id="cfF" placeholder="0.0" min="0" step="0.1" />
+        </div>
+      </div>
+      <div class="cf-calc-hint" id="cfCalcHint">填写营养素克数后将自动预估热量</div>
+    </div>
+    <div class="ui-modal-footer">
+      <button type="button" class="btn-ghost" data-modal-close>取消</button>
+      <button type="button" class="btn-primary" id="btnAddCustomFood">添加到今日记录</button>
+    </div>
+  </div>
+
+  <!-- AI 接口设置玻璃态弹窗 -->
+  <div class="ui-modal is-centered" id="apiConfigModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="apiConfigModalTitle">
+    <div class="ui-sheet-grabber"><span></span></div>
+    <div class="ui-popup-header">
+      <div>
+        <div class="ui-popup-title" id="apiConfigModalTitle">AI 教练接口设置</div>
+        <div class="ui-popup-sub">支持内置离线引擎或直连 DeepSeek / Gemini / OpenAI 兼容接口（密钥仅存本地）</div>
+      </div>
+      <button type="button" class="ui-popup-close" data-modal-close aria-label="关闭">×</button>
+    </div>
+    <div class="ui-modal-body form-stack">
+      <div class="form-group">
+        <label for="aiProvider">接口类型</label>
+        <select id="aiProvider">
+          <option value="local">内置减脂引擎（无需Key）</option>
+          <option value="deepseek">DeepSeek API（直连官方）</option>
+          <option value="gemini">Google Gemini API</option>
+          <option value="openai">OpenAI 兼容接口（Moonshot/中转等）</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="aiModel">模型名称</label>
+        <input type="text" id="aiModel" value="deepseek-chat" placeholder="deepseek-chat / gemini-2.5-flash" />
+        <div class="model-chips" id="aiModelChips">
+          <button type="button" class="model-chip" data-model="deepseek-chat">deepseek-chat</button>
+          <button type="button" class="model-chip" data-model="deepseek-reasoner">deepseek-reasoner</button>
+          <button type="button" class="model-chip" data-model="gemini-2.5-flash">gemini-2.5-flash</button>
+          <button type="button" class="model-chip" data-model="gpt-4o-mini">gpt-4o-mini</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="aiBaseUrl">API Base URL（DeepSeek / Gemini 可留空自动直连）</label>
+        <input type="text" id="aiBaseUrl" placeholder="https://api.deepseek.com/chat/completions" />
+      </div>
+      <div class="form-group">
+        <label for="aiApiKey">API Key</label>
+        <div class="input-with-eye">
+          <input type="password" id="aiApiKey" placeholder="输入你的 API Key（仅存本地）" />
+          <button type="button" class="input-eye-btn" id="btnToggleApiKeyVis" aria-label="显示或隐藏 API Key" title="显示/隐藏密钥">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="ui-modal-footer">
+      <button type="button" class="btn-ghost" data-modal-close>取消</button>
+      <button type="button" class="btn-primary" id="btnSaveAiConfig">保存配置</button>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="js/data.js"></script>
@@ -709,6 +791,8 @@
   <script src="js/training.js"></script>
   <script src="js/ai-coach.js"></script>
   <script src="js/mascot.js"></script>
+  <script src="js/snap-fx.js"></script>
+  <script src="js/ui-popups.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

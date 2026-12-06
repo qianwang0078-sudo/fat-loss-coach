@@ -1,4 +1,7 @@
-# 减脂教练 (Fat Loss Coach)
+# 减脂教练 2.0 (Fat Loss Coach v2.0)
+
+> [!NOTE]
+> **版本隔离说明**：2.0 版本已与 1.0 完全隔离（使用独立的 `localStorage` 键名 `fitsculpt_*_v2`、Windows 独立配置目录 `FitSculptV2` 与 Android 独立包名 `com.fitsculpt.jianzhi.v2`），可与 1.0 同机并存且互不覆盖；支持直接导入 1.0 导出的 JSON 数据备份文件。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Tech](https://img.shields.io/badge/Stack-HTML%20%2F%20CSS%20%2F%20Vanilla%20JS-007AFF.svg)](#项目结构)
@@ -37,12 +40,12 @@
    ```bash
    git clone https://github.com/qianwang0078-sudo/fat-loss-coach.git
    ```
-2. 双击目录中的 **`index.html`** 或 **`启动减脂.bat`**，即可在浏览器中直接运行（也可开启 GitHub Pages 在线访问）。
+2. 双击目录中的 **`index.html`** 或 **`启动减脂教练2.0.bat`**，即可在浏览器中直接运行（也可开启 GitHub Pages 在线访问）。
 
 ### 方式二：下载桌面版 / 安卓安装包
 前往本仓库的 [**GitHub Releases**](../../releases) 页面下载预编译包：
-- **Windows 桌面版**：`FatLossCoach-v1.0.0-win.exe`
-- **Android 手机版**：`FatLossCoach-v1.0.0-android.apk`
+- **Windows 桌面版**：`FatLossCoach-v2.0.0-win.exe`
+- **Android 手机版**：`FatLossCoach-v2.0.0-android.apk`
 
 ---
 
@@ -51,7 +54,7 @@
 ```text
 fat-loss-coach/
 ├── index.html              # 主页面入口
-├── 启动减脂.bat             # Windows 快捷启动脚本
+├── 启动减脂教练2.0.bat        # Windows 快捷启动脚本
 ├── css/
 │   └── style.css           # 苹果风样式表（含亮/暗主题与动效）
 ├── js/
@@ -60,7 +63,9 @@ fat-loss-coach/
 │   ├── training.js         # 动态无氧 + 有氧训练方案生成
 │   ├── charts.js           # 体重走势与 7 日移动均线图表
 │   ├── ai-coach.js         # 本地全景诊断与 DeepSeek/Gemini 接口
-│   ├── mascot.js           # 2D 十表情 Q 版看板娘交互控制器
+│   ├── mascot.js           # 2D Q 版看板娘交互控制器
+│   ├── snap-fx.js          # 主题特效与粒子动画模块
+│   ├── ui-popups.js        # 弹窗与引导交互组件
 │   └── app.js              # 主应用状态与事件控制器
 ├── assets/
 │   └── mascots/            # 10 张 2D Q 版表情贴纸 PNG

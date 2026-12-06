@@ -19,17 +19,22 @@
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const format = v => `${decimals > 0 ? v.toFixed(decimals) : Math.round(v)}${suffixHtml}`;
+    const writeVal = v => {
+      const str = format(v);
+      if (suffixHtml) el.innerHTML = str;
+      else el.textContent = str;
+    };
 
     if (reduced) {
       el._numVal = target;
-      el.innerHTML = format(target);
+      writeVal(target);
       return;
     }
 
     const from = typeof el._numVal === 'number' ? el._numVal : 0;
     if (Math.abs(target - from) < (decimals > 0 ? 0.01 : 0.5)) {
       el._numVal = target;
-      el.innerHTML = format(target);
+      writeVal(target);
       return;
     }
 
@@ -40,19 +45,52 @@
       const ease = 1 - Math.pow(1 - t, 3);
       const cur = from + (target - from) * ease;
       el._numVal = cur;
-      el.innerHTML = format(cur);
+      writeVal(cur);
       if (t < 1) {
         el._numRaf = requestAnimationFrame(step);
       } else {
         el._numVal = target;
-        el.innerHTML = format(target);
+        writeVal(target);
         el._numRaf = null;
       }
     }
     el._numRaf = requestAnimationFrame(step);
   }
 
-  const THEME_KEY = 'fitsculpt_theme_v1';
+  const THEME_KEY = 'fitsculpt_theme_v2';
+  const SKIN_KEY = 'fitsculpt_skin_v2';
+  const snappedCalDates = new Set();
+
+  function getDateCalories(dateStr) {
+    return state.foodLogs
+      .filter(f => f.date === dateStr)
+      .reduce((sum, f) => sum + (Number(f.cal) || 0), 0);
+  }
+
+  function triggerGoalSnapEffect(cal, target) {
+    const skin = document.documentElement.getAttribute('data-skin') || 'classic';
+    if (window.FitSnapFX && window.FitSnapFX.play) {
+      window.FitSnapFX.play({ cal: Math.round(cal), target, skin });
+    }
+    if (window.FitMascot) {
+      const msg = skin === 'thanos'
+        ? `响指一打，今日热量精准达成（${Math.round(cal)} / ${target} kcal）！宇宙平衡了！`
+        : `太棒了！今日热量目标已达成（${Math.round(cal)} / ${target} kcal）！`;
+      window.FitMascot.celebrate('left', msg, 'awesome');
+    }
+  }
+
+  function checkCalorieGoalSnap(dateStr, prevCal) {
+    const nutrition = window.FitNutrition.calculateNutrition(state.profile, state.dayType);
+    const threshold = Math.round(nutrition.targetCal * 0.95);
+    const newCal = getDateCalories(dateStr);
+    if (prevCal < threshold && newCal >= threshold && !snappedCalDates.has(dateStr)) {
+      snappedCalDates.add(dateStr);
+      triggerGoalSnapEffect(newCal, nutrition.targetCal);
+      return true;
+    }
+    return false;
+  }
 
   function applyTheme(theme) {
     const isDark = theme === 'dark';
@@ -60,8 +98,24 @@
     if ($('themeIconSun')) $('themeIconSun').classList.toggle('hidden', !isDark);
     if ($('themeIconMoon')) $('themeIconMoon').classList.toggle('hidden', isDark);
     localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    const isThanos = document.documentElement.getAttribute('data-skin') === 'thanos';
     if (window.AndroidBridge && window.AndroidBridge.setStatusBarTheme) {
-      window.AndroidBridge.setStatusBarTheme(isDark);
+      window.AndroidBridge.setStatusBarTheme(isThanos || isDark);
+    }
+  }
+
+  function applySkin(skin) {
+    const nextSkin = skin === 'thanos' ? 'thanos' : 'classic';
+    document.documentElement.setAttribute('data-skin', nextSkin);
+    if ($('btnSkinClassic')) $('btnSkinClassic').classList.toggle('active', nextSkin === 'classic');
+    if ($('btnSkinThanos')) $('btnSkinThanos').classList.toggle('active', nextSkin === 'thanos');
+    localStorage.setItem(SKIN_KEY, nextSkin);
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (window.AndroidBridge && window.AndroidBridge.setStatusBarTheme) {
+      window.AndroidBridge.setStatusBarTheme(nextSkin === 'thanos' ? true : isDark);
+    }
+    if (window.FitMascot && window.FitMascot.setSkin) {
+      window.FitMascot.setSkin(nextSkin);
     }
   }
 
@@ -117,6 +171,14 @@
         ${items.map(it => `<option value="${it.idx}">${escapeHtml(it.name)}（${it.cal}kcal / 蛋${it.p}g 碳${it.c}g 脂${it.f}g）</option>`).join('')}
       </optgroup>
     `).join('');
+    if (window.FitPopups) window.FitPopups.syncSelect(sel);
+  }
+
+  function syncModelChips() {
+    const cur = ($('aiModel') && $('aiModel').value || '').trim();
+    document.querySelectorAll('#aiModelChips .model-chip').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.model === cur);
+    });
   }
 
   // 同步表单初始值
@@ -144,6 +206,8 @@
     // 顶部训练日/休息日状态
     $('btnDayTraining').classList.toggle('active', state.dayType === 'training');
     $('btnDayRest').classList.toggle('active', state.dayType === 'rest');
+    syncModelChips();
+    if (window.FitPopups) window.FitPopups.syncAll();
   }
 
   // 渲染 1：总览仪表盘
@@ -306,10 +370,17 @@
     const tfoot = $('foodLogTableFoot');
 
     if (list.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:24px;">${selectedDate} 暂无饮食记录，请从上方快速选择食物添加</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="8" class="empty-state-cell">${selectedDate} 暂无饮食记录，请从上方快速选择食物添加</td></tr>`;
       tfoot.innerHTML = '';
       return;
     }
+
+    const mealBadgeMap = {
+      '早餐': 'badge-meal-breakfast',
+      '午餐': 'badge-meal-lunch',
+      '晚餐': 'badge-meal-dinner',
+      '加餐': 'badge-meal-snack'
+    };
 
     let sCal = 0, sP = 0, sC = 0, sF = 0;
     tbody.innerHTML = list.map(item => {
@@ -317,9 +388,10 @@
       sP += Number(item.p) || 0;
       sC += Number(item.c) || 0;
       sF += Number(item.f) || 0;
+      const badgeCls = mealBadgeMap[item.meal] || 'badge-primary';
       return `
         <tr>
-          <td><span class="badge badge-primary">${escapeHtml(item.meal)}</span></td>
+          <td><span class="badge ${badgeCls}">${escapeHtml(item.meal)}</span></td>
           <td>${escapeHtml(item.name)}</td>
           <td>${item.grams ? `${item.grams}g` : '1份'}</td>
           <td><strong>${Math.round(item.cal)}</strong></td>
@@ -374,7 +446,7 @@
     const rev = [...sorted].reverse();
     const tbody = $('weightTableBody');
     if (rev.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">暂无记录</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" class="empty-state-cell">暂无体重记录，可在左侧表单录入今日晨起体重</td></tr>`;
       return;
     }
 
@@ -475,6 +547,7 @@
         $('woName').value = quickBtn.dataset.wname;
         $('woMinutes').value = quickBtn.dataset.wmin;
         $('woCalories').value = quickBtn.dataset.wcal;
+        if (window.FitPopups) window.FitPopups.syncAll();
         showToast('已将本日方案填入打卡表单，点击“+ 运动打卡”即可保存');
         $('workoutForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
@@ -484,7 +557,7 @@
     const woList = [...state.workouts].sort((a, b) => b.date.localeCompare(a.date));
     const tbody = $('workoutTableBody');
     if (woList.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">暂无运动打卡记录</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" class="empty-state-cell">暂无运动打卡记录，完成训练后记得来打卡</td></tr>`;
       return;
     }
     tbody.innerHTML = woList.map(w => `
@@ -524,17 +597,48 @@
     `;
   }
 
+  function renderSidebarGoal(trend) {
+    const latestW = trend.latest ? trend.latest.weight : state.profile.weight;
+    const targetW = Number(state.profile.targetWeight) || latestW;
+    const startW = trend.first ? Number(trend.first.weight) : latestW;
+    const totalNeed = Math.max(0.1, startW - targetW);
+    const doneLoss = Math.max(0, startW - latestW);
+    const goalPct = startW > targetW ? Math.min(100, Math.round((doneLoss / totalNeed) * 100)) : (latestW <= targetW ? 100 : 0);
+    if ($('sidebarGoalPct')) $('sidebarGoalPct').textContent = `${goalPct}%`;
+    if ($('sidebarGoalBar')) $('sidebarGoalBar').style.width = `${goalPct}%`;
+    if ($('sidebarGoalSub')) {
+      const remainKg = Math.max(0, Number((latestW - targetW).toFixed(1)));
+      $('sidebarGoalSub').textContent = remainKg > 0 ? `距目标 ${targetW}kg 还差 ${remainKg}kg` : `已达成目标体重 ${targetW}kg`;
+    }
+  }
+
   function renderAll() {
-    const ctx = getComputedContext();
-    renderDashboard(ctx);
-    renderNutrition(ctx);
-    renderWeight(ctx);
-    renderTraining(ctx);
-    renderAiReport(ctx);
+    const nutrition = window.FitNutrition.calculateNutrition(state.profile, state.dayType);
+    const trend = window.FitNutrition.analyzeWeightTrend(state.weights, state.profile.targetWeight);
+    renderSidebarGoal(trend);
+
+    if (currentTab === 'dashboard') {
+      const dietRecent = window.FitNutrition.analyzeDietRecent(state.foodLogs, nutrition, 7);
+      const plan = window.FitTraining.generatePlan(state, nutrition, trend, dietRecent);
+      const diagnosis = window.FitAI.generateLocalDiagnosis(state, nutrition, trend, dietRecent);
+      renderDashboard({ nutrition, trend, dietRecent, plan, diagnosis });
+    } else if (currentTab === 'nutrition') {
+      renderNutrition({ nutrition });
+    } else if (currentTab === 'weight') {
+      renderWeight({ trend });
+    } else if (currentTab === 'training') {
+      const dietRecent = window.FitNutrition.analyzeDietRecent(state.foodLogs, nutrition, 7);
+      const plan = window.FitTraining.generatePlan(state, nutrition, trend, dietRecent);
+      renderTraining({ plan });
+    } else if (currentTab === 'ai') {
+      const dietRecent = window.FitNutrition.analyzeDietRecent(state.foodLogs, nutrition, 7);
+      const diagnosis = window.FitAI.generateLocalDiagnosis(state, nutrition, trend, dietRecent);
+      renderAiReport({ diagnosis });
+    }
     shouldAnimateCharts = false;
   }
 
-  function switchTab(tabId) {
+  function switchTab(tabId, targetSectionId) {
     currentTab = tabId;
     document.querySelectorAll('.nav-item').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.tab === tabId);
@@ -549,8 +653,27 @@
     if ($('sidebarOverlay')) $('sidebarOverlay').classList.remove('show');
 
     shouldAnimateCharts = true;
-    // 等待布局可见后再绘制 Canvas 图表
-    requestAnimationFrame(() => renderAll());
+    // 等待布局可见后再绘制 Canvas 图表，并在需要时滚动定位到目标细分模块
+    requestAnimationFrame(() => {
+      renderAll();
+      if (targetSectionId) {
+        requestAnimationFrame(() => {
+          const targetEl = $(targetSectionId);
+          if (targetEl) {
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            targetEl.classList.remove('jump-highlight');
+            void targetEl.offsetWidth;
+            targetEl.classList.add('jump-highlight');
+            clearTimeout(switchTab._hlTimer);
+            switchTab._hlTimer = setTimeout(() => {
+              targetEl.classList.remove('jump-highlight');
+            }, 1350);
+          }
+        });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
   }
 
   function appendChatMessage(role, text) {
@@ -571,8 +694,25 @@
       if (btn) switchTab(btn.dataset.tab);
     });
 
-    document.querySelectorAll('[data-jump]').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.jump));
+    // 总览仪表盘卡片 & 全局直达细分模块（保留热量圆环点击预览响指特效）
+    document.addEventListener('click', e => {
+      if (e.target.closest('#heroCalRing')) return;
+      const jumpEl = e.target.closest('[data-jump]');
+      if (!jumpEl) return;
+      if (e.target.closest('input, select, textarea, a') && !e.target.hasAttribute('data-jump')) {
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      switchTab(jumpEl.dataset.jump, jumpEl.dataset.jumpTarget || '');
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const jumpEl = e.target.closest('[data-jump]');
+      if (!jumpEl || e.target.tagName === 'BUTTON') return;
+      e.preventDefault();
+      switchTab(jumpEl.dataset.jump, jumpEl.dataset.jumpTarget || '');
     });
 
     $('mobileMenuBtn').addEventListener('click', () => {
@@ -599,6 +739,19 @@
       applyTheme(next);
       renderAll();
       showToast(next === 'dark' ? '已切换至深色运动主题' : '已切换至浅色健康主题');
+    });
+
+    // 原版 / 灭霸主题切换
+    [$('btnSkinClassic'), $('btnSkinThanos')].forEach(btn => {
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        const nextSkin = btn.dataset.skin === 'thanos' ? 'thanos' : 'classic';
+        if (document.documentElement.getAttribute('data-skin') === nextSkin) return;
+        applySkin(nextSkin);
+        shouldAnimateCharts = true;
+        renderAll();
+        showToast(nextSkin === 'thanos' ? '已切换至灭霸主题 · 灭建国上线！' : '已切换回原版苹果主题');
+      });
     });
 
     // 训练日 / 休息日切换
@@ -642,10 +795,12 @@
       const grams = Number($('foodGrams').value) || 100;
       const preset = window.FitData.FOOD_PRESETS[idx];
       if (!preset) return;
+      const targetDate = $('foodDateInput').value || window.FitData.getTodayStr(0);
+      const prevCal = getDateCalories(targetDate);
       const factor = grams / 100;
       state.foodLogs.push({
         id: 'f_' + Date.now() + Math.random().toString(16).slice(2, 6),
-        date: $('foodDateInput').value || window.FitData.getTodayStr(0),
+        date: targetDate,
         meal: $('foodMealType').value,
         name: preset.name,
         grams,
@@ -657,9 +812,31 @@
       persist();
       renderAll();
       showToast(`已添加：${preset.name} ${grams}g`);
-      if (window.FitMascot) {
+      const snapped = checkCalorieGoalSnap(targetDate, prevCal);
+      if (!snapped && window.FitMascot) {
         window.FitMascot.celebrate('left', `记好啦！${preset.name}（+${Math.round(preset.cal * factor)} kcal，蛋白 +${(preset.p * factor).toFixed(1)}g）`, 'happy');
       }
+    });
+
+    function updateCustomFoodCalcHint() {
+      const hintEl = $('cfCalcHint');
+      if (!hintEl) return;
+      const cal = Number($('cfCal').value) || 0;
+      const p = Number($('cfP').value) || 0;
+      const c = Number($('cfC').value) || 0;
+      const f = Number($('cfF').value) || 0;
+      const est = Math.round(p * 4 + c * 4 + f * 9);
+      if (cal > 0) {
+        hintEl.textContent = `将按填入热量 ${cal} kcal 记录（营养素换算约 ${est} kcal）`;
+      } else if (est > 0) {
+        hintEl.textContent = `未填热量，保存时将自动按蛋白/碳水/脂肪换算为 ${est} kcal`;
+      } else {
+        hintEl.textContent = '填写营养素克数后将自动预估热量';
+      }
+    }
+
+    ['cfCal', 'cfP', 'cfC', 'cfF'].forEach(id => {
+      if ($(id)) $(id).addEventListener('input', updateCustomFoodCalcHint);
     });
 
     // 添加自定义食物
@@ -669,10 +846,12 @@
       const p = Number($('cfP').value) || 0;
       const c = Number($('cfC').value) || 0;
       const f = Number($('cfF').value) || 0;
-      if (!name) { showToast('请输入食物名称'); return; }
+      if (!name) { showToast('请输入食物名称'); $('cfName').focus(); return; }
+      const targetDate = $('foodDateInput').value || window.FitData.getTodayStr(0);
+      const prevCal = getDateCalories(targetDate);
       state.foodLogs.push({
         id: 'cf_' + Date.now(),
-        date: $('foodDateInput').value || window.FitData.getTodayStr(0),
+        date: targetDate,
         meal: $('foodMealType').value,
         name,
         grams: 0,
@@ -680,10 +859,13 @@
         p, c, f
       });
       $('cfName').value = ''; $('cfCal').value = ''; $('cfP').value = ''; $('cfC').value = ''; $('cfF').value = '';
+      updateCustomFoodCalcHint();
+      if (window.FitPopups) window.FitPopups.closeModal('customFoodModal');
       persist();
       renderAll();
       showToast(`已添加自定义食物：${name}`);
-      if (window.FitMascot) {
+      const snapped = checkCalorieGoalSnap(targetDate, prevCal);
+      if (!snapped && window.FitMascot) {
         window.FitMascot.celebrate('left', `已记录自定义食物「${name}」，继续保持饮食觉察！`, 'happy');
       }
     });
@@ -692,11 +874,34 @@
     $('foodLogTableBody').addEventListener('click', e => {
       const btn = e.target.closest('[data-del-food]');
       if (!btn) return;
+      const targetItem = state.foodLogs.find(x => x.id === btn.dataset.delFood);
+      const affectedDate = targetItem ? targetItem.date : null;
       state.foodLogs = state.foodLogs.filter(x => x.id !== btn.dataset.delFood);
+      if (affectedDate) {
+        const nutrition = window.FitNutrition.calculateNutrition(state.profile, state.dayType);
+        const threshold = Math.round(nutrition.targetCal * 0.95);
+        if (getDateCalories(affectedDate) < threshold) {
+          snappedCalDates.delete(affectedDate);
+        }
+      }
       persist();
       renderAll();
       showToast('已删除该条饮食记录');
     });
+
+    // 点击首页热量圆环预览响指特效
+    if ($('heroCalRing')) {
+      $('heroCalRing').addEventListener('click', e => {
+        e.stopPropagation();
+        const today = window.FitData.getTodayStr(0);
+        const nutrition = window.FitNutrition.calculateNutrition(state.profile, state.dayType);
+        const todayCal = getDateCalories(today);
+        const skin = document.documentElement.getAttribute('data-skin') || 'classic';
+        if (window.FitSnapFX && window.FitSnapFX.play) {
+          window.FitSnapFX.play({ cal: Math.round(todayCal), target: nutrition.targetCal, skin });
+        }
+      });
+    }
 
     // 保存体重记录
     $('weightForm').addEventListener('submit', e => {
@@ -883,9 +1088,22 @@
       showToast('已根据最新体重、饮食与运动数据刷新全景诊断');
     });
 
-    $('btnToggleApiConfig').addEventListener('click', () => {
-      $('apiConfigPanel').classList.toggle('hidden');
-    });
+    if ($('aiModelChips')) {
+      $('aiModelChips').addEventListener('click', e => {
+        const chip = e.target.closest('.model-chip');
+        if (!chip) return;
+        $('aiModel').value = chip.dataset.model;
+        syncModelChips();
+      });
+    }
+    $('aiModel').addEventListener('input', syncModelChips);
+
+    if ($('btnToggleApiKeyVis')) {
+      $('btnToggleApiKeyVis').addEventListener('click', () => {
+        const input = $('aiApiKey');
+        input.type = input.type === 'password' ? 'text' : 'password';
+      });
+    }
 
     $('aiProvider').addEventListener('change', e => {
       const v = e.target.value;
@@ -904,6 +1122,7 @@
         if ($('aiBaseUrl').value.includes('deepseek.com')) $('aiBaseUrl').value = '';
         $('aiBaseUrl').placeholder = 'https://api.openai.com/v1/chat/completions';
       }
+      syncModelChips();
     });
 
     $('btnSaveAiConfig').addEventListener('click', () => {
@@ -914,7 +1133,7 @@
         apiKey: $('aiApiKey').value.trim()
       };
       persist();
-      $('apiConfigPanel').classList.add('hidden');
+      if (window.FitPopups) window.FitPopups.closeModal('apiConfigModal');
       showToast('AI 配置已保存到本地浏览器');
     });
 
@@ -962,7 +1181,7 @@
     });
 
     $('btnExportData').addEventListener('click', () => {
-      const filename = `减脂教练_数据备份_${window.FitData.getTodayStr(0)}.json`;
+      const filename = `减脂教练2.0_数据备份_${window.FitData.getTodayStr(0)}.json`;
       const jsonStr = JSON.stringify(state, null, 2);
       if (window.AndroidBridge && window.AndroidBridge.shareBackup) {
         window.AndroidBridge.shareBackup(filename, jsonStr);
@@ -1001,16 +1220,22 @@
       e.target.value = '';
     });
 
-    // 窗口缩放时重绘图表
+    // 仅在可视宽度真正变化时重绘图表（避免手机软键盘弹出/收起触发全量重绘）
+    let lastViewportW = window.innerWidth;
     window.addEventListener('resize', () => {
+      const curW = window.innerWidth;
+      if (Math.abs(curW - lastViewportW) < 8) return;
+      lastViewportW = curW;
       clearTimeout(window._resizeT);
-      window._resizeT = setTimeout(() => renderAll(), 150);
+      window._resizeT = setTimeout(() => renderAll(), 180);
     });
   }
 
   // 启动初始化
   function init() {
+    const initialSkin = localStorage.getItem(SKIN_KEY) || 'classic';
     applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+    applySkin(initialSkin);
     const today = window.FitData.getTodayStr(0);
     $('todayDateBadge').textContent = today;
     $('foodDateInput').value = today;
@@ -1019,11 +1244,13 @@
 
     initFoodPresets();
     syncFormInputs();
+    if (window.FitPopups) window.FitPopups.init();
     bindEvents();
     renderAll();
 
     if (window.FitMascot) {
       window.FitMascot.init({
+        skin: initialSkin,
         getContext: () => ({ state, ...getComputedContext() }),
         onNavigate: switchTab
       });

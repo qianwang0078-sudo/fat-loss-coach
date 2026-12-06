@@ -1,6 +1,6 @@
 // FitSculpt 数据存储、食物库与演示数据
 window.FitData = (function () {
-  const STORAGE_KEY = 'fitsculpt_state_v1';
+  const STORAGE_KEY = 'fitsculpt_state_v2';
 
   // 每 100g 常见减脂食物标准营养库
   const FOOD_PRESETS = [

@@ -30,20 +30,23 @@ window.FitCharts = (function () {
   }
 
   function setupHiDPI(canvas) {
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const rect = canvas.getBoundingClientRect();
     const w = Math.max(100, rect.width || canvas.width);
     const h = Math.max(100, rect.height || canvas.height);
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
+    const targetW = Math.round(w * dpr);
+    const targetH = Math.round(h * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     return { ctx, w, h };
   }
 
-  function renderMacroDonutFrame(canvas, pKcal, cKcal, fKcal, totalKcal, progress) {
-    const { ctx, w, h } = setupHiDPI(canvas);
-    const c = getThemeColors();
+  function renderMacroDonutFrame(surf, c, pKcal, cKcal, fKcal, totalKcal, progress) {
+    const { ctx, w, h } = surf;
     ctx.clearRect(0, 0, w, h);
 
     const cx = w / 2;
@@ -98,17 +101,20 @@ window.FitCharts = (function () {
     if (!canvas) return;
     if (canvas._rafId) cancelAnimationFrame(canvas._rafId);
 
+    const surf = setupHiDPI(canvas);
+    const c = getThemeColors();
+
     if (!animate || prefersReducedMotion()) {
-      renderMacroDonutFrame(canvas, pKcal, cKcal, fKcal, totalKcal, 1);
+      renderMacroDonutFrame(surf, c, pKcal, cKcal, fKcal, totalKcal, 1);
       return;
     }
 
-    const duration = 650;
+    const duration = 360;
     const start = performance.now();
     function step(now) {
       const t = Math.min(1, (now - start) / duration);
       const p = easeOutCubic(t);
-      renderMacroDonutFrame(canvas, pKcal, cKcal, fKcal, totalKcal, p);
+      renderMacroDonutFrame(surf, c, pKcal, cKcal, fKcal, totalKcal, p);
       if (t < 1) {
         canvas._rafId = requestAnimationFrame(step);
       } else {
@@ -136,9 +142,8 @@ window.FitCharts = (function () {
     ctx.lineTo(last.x, last.y);
   }
 
-  function renderWeightTrendFrame(canvas, valid, maValues, minVal, maxVal, targetValue, compact, activeIndex, progress) {
-    const { ctx, w, h } = setupHiDPI(canvas);
-    const c = getThemeColors();
+  function renderWeightTrendFrame(surf, c, valid, maValues, minVal, maxVal, targetValue, compact, activeIndex, progress) {
+    const { ctx, w, h } = surf;
     ctx.clearRect(0, 0, w, h);
 
     const padL = compact ? 42 : 48;
@@ -327,10 +332,10 @@ window.FitCharts = (function () {
       maxVal += pad;
     }
 
-    // 预计算 hitPoints，确保动画期间也可命中交互
-    const rect = canvas.getBoundingClientRect();
-    const w = Math.max(100, rect.width || canvas.width);
-    const h = Math.max(100, rect.height || canvas.height);
+    // 预计算画布尺寸与 hitPoints，确保动画期间零重排与零纹理重建
+    const surf = setupHiDPI(canvas);
+    const c = getThemeColors();
+    const { w, h } = surf;
     const padL = compact ? 42 : 48;
     const padR = 18;
     const padT = 18;
@@ -347,16 +352,16 @@ window.FitCharts = (function () {
     }));
 
     if (!animate || prefersReducedMotion()) {
-      renderWeightTrendFrame(canvas, valid, maValues, minVal, maxVal, targetValue, compact, activeIndex, 1);
+      renderWeightTrendFrame(surf, c, valid, maValues, minVal, maxVal, targetValue, compact, activeIndex, 1);
       return hitPoints;
     }
 
-    const duration = 560;
+    const duration = 360;
     const start = performance.now();
     function step(now) {
       const t = Math.min(1, (now - start) / duration);
       const p = easeOutQuart(t);
-      renderWeightTrendFrame(canvas, valid, maValues, minVal, maxVal, targetValue, compact, activeIndex, p);
+      renderWeightTrendFrame(surf, c, valid, maValues, minVal, maxVal, targetValue, compact, activeIndex, p);
       if (t < 1) {
         canvas._rafId = requestAnimationFrame(step);
       } else {
@@ -368,8 +373,8 @@ window.FitCharts = (function () {
     return hitPoints;
   }
 
-  function renderHeroRingFrame(canvas, pct) {
-    const { ctx, w, h } = setupHiDPI(canvas);
+  function renderHeroRingFrame(surf, pct) {
+    const { ctx, w, h } = surf;
     ctx.clearRect(0, 0, w, h);
 
     const cx = w / 2;
@@ -385,21 +390,26 @@ window.FitCharts = (function () {
     ctx.lineWidth = lineWidth;
     ctx.stroke();
 
-    // Apple Watch Activity Ring 发光渐变弧
+    // Apple Watch Activity Ring 轻量柔和光晕弧（无高开销 shadowBlur）
     if (clamped > 0.2) {
+      const startAng = -Math.PI / 2;
+      const endAng = startAng + (clamped / 100) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, startAng, endAng);
+      ctx.strokeStyle = 'rgba(48, 209, 88, 0.18)';
+      ctx.lineWidth = lineWidth + 6;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
       const grad = ctx.createLinearGradient(0, 0, w, h);
       grad.addColorStop(0, '#30d158');
       grad.addColorStop(1, '#64d2ff');
-      ctx.save();
-      ctx.shadowColor = 'rgba(48, 209, 88, 0.45)';
-      ctx.shadowBlur = 12;
       ctx.beginPath();
-      ctx.arc(cx, cy, radius, -Math.PI / 2, -Math.PI / 2 + (clamped / 100) * Math.PI * 2);
+      ctx.arc(cx, cy, radius, startAng, endAng);
       ctx.strokeStyle = grad;
       ctx.lineWidth = lineWidth;
       ctx.lineCap = 'round';
       ctx.stroke();
-      ctx.restore();
     }
 
     ctx.fillStyle = '#ffffff';
@@ -417,22 +427,23 @@ window.FitCharts = (function () {
     if (!canvas) return;
     if (canvas._rafId) cancelAnimationFrame(canvas._rafId);
 
+    const surf = setupHiDPI(canvas);
     const targetPct = Math.max(0, Math.min(100, Number(pct) || 0));
     const fromPct = typeof canvas._lastPct === 'number' ? canvas._lastPct : 0;
 
     if (!animate || prefersReducedMotion() || Math.abs(targetPct - fromPct) < 0.5) {
       canvas._lastPct = targetPct;
-      renderHeroRingFrame(canvas, targetPct);
+      renderHeroRingFrame(surf, targetPct);
       return;
     }
 
-    const duration = 620;
+    const duration = 360;
     const start = performance.now();
     function step(now) {
       const t = Math.min(1, (now - start) / duration);
       const cur = fromPct + (targetPct - fromPct) * easeOutCubic(t);
       canvas._lastPct = cur;
-      renderHeroRingFrame(canvas, cur);
+      renderHeroRingFrame(surf, cur);
       if (t < 1) {
         canvas._rafId = requestAnimationFrame(step);
       } else {
